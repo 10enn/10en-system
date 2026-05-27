@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10EN CREATIVE SYSTEM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-blob-1 {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 384px;
+            height: 384px;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(40px);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        .bg-blob-2 {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 384px;
+            height: 384px;
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(40px);
+            animation: pulse 8s ease-in-out infinite;
+            animation-delay: 2s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid #1f2937;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            padding: 1.5rem 0;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #f472b6, #c084fc, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .header-date {
+            text-align: right;
+        }
+
+        .header-date-label {
+            font-size: 0.875rem;
+            color: #9ca3af;
+        }
+
+        .header-date-value {
+            font-size: 1.25rem;
+            font-weight: 900;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid #374151;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1rem;
+            font-weight: 700;
+            font-size: 0.875rem;
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            color: #ffffff;
+            border-bottom-color: #ec4899;
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+        }
+
+        /* Main content */
+        .main-content {
+            padding: 2rem 0;
+            min-height: 100vh;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Daily Prompt */
+        .prompt-card {
+            border-radius: 1rem;
+            padding: 1px;
+            background: linear-gradient(135deg, #ec4899, #f97316, #ec4899);
+            margin-bottom: 1.5rem;
+        }
+
+        .prompt-inner {
+            background: #000000;
+            border-radius: 1rem;
+            padding: 2rem;
+        }
+
+        .prompt-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .prompt-emoji {
+            font-size: 3rem;
+        }
+
+        .prompt-title-group h2 {
+            font-size: 2rem;
+            font-weight: 900;
+        }
+
+        .prompt-category {
+            color: #9ca3af;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .prompt-category-value {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 0.25rem;
+        }
+
+        .prompt-text {
+            margin-top: 1.5rem;
+        }
+
+        .prompt-text-label {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .prompt-text-content {
+            background: #111827;
+            padding: 1.5rem;
+            border-left: 3px solid #ec4899;
+            border-radius: 0.5rem;
+            font-size: 1.125rem;
+            line-height: 1.6;
+            margin-top: 0.75rem;
+        }
+
+        /* Checklist */
+        .checklist {
+            background: #111827;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #1f2937;
+            margin-top: 2rem;
+        }
+
+        .checklist-label {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .checklist-items {
+            list-style: none;
+            space: 0.5rem;
+        }
+
+        .checklist-items li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            padding: 0.5rem 0;
+        }
+
+        .checklist-items li span:first-child {
+            color: #ec4899;
+        }
+
+        /* Motivational Cards */
+        .motivation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .motivation-card {
+            background: linear-gradient(135deg, #831843 0%, #500724 100%);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #be123c;
+        }
+
+        .motivation-label {
+            font-size: 0.875rem;
+            color: #fce7f3;
+            margin-bottom: 0.5rem;
+        }
+
+        .motivation-text {
+            color: #ffffff;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .motivation-card:nth-child(2) {
+            background: linear-gradient(135deg, #581c87 0%, #3f0f5c 100%);
+            border-color: #c084fc;
+        }
+
+        .motivation-card:nth-child(2) .motivation-label {
+            color: #e9d5ff;
+        }
+
+        /* Calendar Grid */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .calendar-card {
+            border-radius: 0.75rem;
+            padding: 1px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .calendar-card:hover {
+            transform: scale(1.05);
+        }
+
+        .calendar-card-inner {
+            background: #000000;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            height: 100%;
+        }
+
+        .calendar-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .calendar-emoji {
+            font-size: 2rem;
+        }
+
+        .calendar-title-group {
+            flex: 1;
+        }
+
+        .calendar-day {
+            color: #9ca3af;
+            font-size: 0.75rem;
+        }
+
+        .calendar-title {
+            font-size: 1.125rem;
+            font-weight: 900;
+        }
+
+        .calendar-category {
+            color: #d1d5db;
+            font-size: 0.875rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #374151;
+        }
+
+        .calendar-prompt {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #374151;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+
+        .calendar-prompt-text {
+            font-size: 0.75rem;
+            color: #d1d5db;
+            margin-top: 0.5rem;
+            line-height: 1.4;
+        }
+
+        /* Color variants for calendar cards */
+        .calendar-card.pink { background: linear-gradient(135deg, #ec4899, #f43f5e); }
+        .calendar-card.purple { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+        .calendar-card.gray { background: linear-gradient(135deg, #1f2937, #111827); }
+        .calendar-card.amber { background: linear-gradient(135deg, #f59e0b, #eab308); }
+        .calendar-card.blue { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+        .calendar-card.lime { background: linear-gradient(135deg, #84cc16, #22c55e); }
+        .calendar-card.indigo { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+
+        /* Voice Memos */
+        .memo-button {
+            width: 100%;
+            background: linear-gradient(90deg, #ec4899, #a855f7);
+            color: white;
+            font-weight: 700;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: opacity 0.3s;
+            font-size: 1rem;
+        }
+
+        .memo-button:hover {
+            opacity: 0.9;
+        }
+
+        .memo-form {
+            background: #111827;
+            border: 1px solid #374151;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .memo-form-label {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        textarea {
+            width: 100%;
+            background: #000000;
+            border: 1px solid #374151;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            height: 6rem;
+            resize: none;
+            margin-bottom: 1rem;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #ec4899;
+        }
+
+        textarea::placeholder {
+            color: #4b5563;
+        }
+
+        .memo-button-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .memo-button-group button {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .memo-save {
+            background: #ec4899;
+            color: white;
+        }
+
+        .memo-save:hover {
+            background: #db2777;
+        }
+
+        .memo-cancel {
+            background: #374151;
+            color: white;
+        }
+
+        .memo-cancel:hover {
+            background: #4b5563;
+        }
+
+        .memo-list-label {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .memo-item {
+            background: linear-gradient(135deg, #5b21b6, #3f0f5c);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #7c3aed;
+            margin-bottom: 1rem;
+        }
+
+        .memo-timestamp {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: #d8b4fe;
+            margin-bottom: 1rem;
+        }
+
+        .memo-text {
+            color: white;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .memo-suggestion {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #6d28d9;
+        }
+
+        .memo-suggestion-label {
+            font-size: 0.75rem;
+            color: #c4b5fd;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .memo-suggestion-text {
+            font-size: 0.875rem;
+            color: #ddd6fe;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            color: #9ca3af;
+        }
+
+        /* Footer Stats */
+        footer {
+            border-top: 1px solid #374151;
+            margin-top: 3rem;
+            padding: 1.5rem 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        .stat-value.pink { color: #f472b6; }
+        .stat-value.purple { color: #c084fc; }
+        .stat-value.cyan { color: #22d3ee; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .motivation-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-blob-1"></div>
+        <div class="bg-blob-2"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="header-top">
+                    <div>
+                        <h1>10EN CREATIVE SYSTEM</h1>
+                        <p class="subtitle">Record it. Edit it. Post it. Repeat.</p>
+                    </div>
+                    <div class="header-date">
+                        <p class="header-date-label">Today is</p>
+                        <p class="header-date-value" id="currentDay"></p>
+                    </div>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('daily')">✨ Today's Prompt</button>
+                    <button class="tab-btn" onclick="switchTab('calendar')">📅 Weekly Calendar</button>
+                    <button class="tab-btn" onclick="switchTab('memos')">🎤 Voice Memos</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- DAILY PROMPT TAB -->
+            <div id="daily" class="tab-content active">
+                <div id="dailyContent"></div>
+            </div>
+
+            <!-- CALENDAR TAB -->
+            <div id="calendar" class="tab-content">
+                <p style="color: #9ca3af; font-size: 0.875rem; margin-bottom: 1.5rem;">Your week at a glance. Pick a day to see the full prompt.</p>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+
+            <!-- MEMOS TAB -->
+            <div id="memos" class="tab-content">
+                <p style="color: #9ca3af; font-size: 0.875rem; margin-bottom: 1.5rem;">Record your voice memos here. Then get suggestions on how to turn them into videos.</p>
+                <button class="memo-button" id="newMemoBtn" onclick="toggleMemoForm()">
+                    🎤 + NEW VOICE MEMO
+                </button>
+                <div id="memoForm" style="display: none;">
+                    <div class="memo-form">
+                        <label class="memo-form-label">What's on your mind?</label>
+                        <textarea id="memoInput" placeholder="Type or paste your voice memo transcription..."></textarea>
+                        <div class="memo-button-group">
+                            <button class="memo-save" onclick="saveMemo()">Save Memo</button>
+                            <button class="memo-cancel" onclick="toggleMemoForm()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="memosList"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="stats-grid">
+                <div>
+                    <p class="stat-value pink">7</p>
+                    <p class="stat-label">Days of Content</p>
+                </div>
+                <div>
+                    <p class="stat-value purple">4-5</p>
+                    <p class="stat-label">Posts Per Week</p>
+                </div>
+                <div>
+                    <p class="stat-value cyan">∞</p>
+                    <p class="stat-label">Growth Potential</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Data
+        const weeklyThemes = [
+            {
+                day: 'Sunday',
+                emoji: '🌙',
+                title: 'REST & REFLECT',
+                category: 'Planning & Intention',
+                color: 'indigo',
+                prompt: 'Review the week. What landed? What felt good? Record a reflection. Plan next week\'s energy. This is your creative sabbath.'
+            },
+            {
+                day: 'Monday',
+                emoji: '🎵',
+                title: 'VOICE DAY',
+                category: 'Music & Songwriting',
+                color: 'pink',
+                prompt: 'Record yourself singing/humming/rapping something. Raw. No perfection. Just you making sound. Then edit it with transitions, effects, text overlays. Make it *visually interesting*.'
+            },
+            {
+                day: 'Tuesday',
+                emoji: '✨',
+                title: 'SPIRITUAL DAY',
+                category: 'Numbers, Signs & Intuition',
+                color: 'purple',
+                prompt: 'What number/sign/synchronicity have you noticed today? Film yourself talking about it. Why does it matter? What does it mean to you? Lean into the mystery.'
+            },
+            {
+                day: 'Wednesday',
+                emoji: '🖤',
+                title: 'LADY NOIR DAY',
+                category: 'Persona & Aesthetics',
+                color: 'gray',
+                prompt: 'Show a moment of the Lady Noir energy. Could be your outfit, your mindset, a thought you had. Film it cold, commanding, editorial. Edit with luxury feel.'
+            },
+            {
+                day: 'Thursday',
+                emoji: '💎',
+                title: 'SIRA & KIN DAY',
+                category: 'Business & Brand',
+                color: 'amber',
+                prompt: 'Talk about your store, a product idea, or why SiraandKin matters to you. Show your hands, show your space. Make it feel intentional and personal.'
+            },
+            {
+                day: 'Friday',
+                emoji: '💭',
+                title: 'PROCESSING DAY',
+                category: 'Real Talk & Vulnerability',
+                color: 'blue',
+                prompt: 'What\'s been on your mind this week? Record a voice memo, then film yourself thinking about it. Edit it poetic. People connect with realness.'
+            },
+            {
+                day: 'Saturday',
+                emoji: '🎬',
+                title: 'FREESTYLE DAY',
+                category: 'Whatever Feels Right',
+                color: 'lime',
+                prompt: 'No rules. No category. What do YOU want to create today? Follow the energy. This is your day to experiment and play.'
+            }
+        ];
+
+        const videoSuggestions = [
+            'Film yourself saying this out loud while walking around your space',
+            'Write key phrases on cards and hold them up while talking',
+            'Edit this with fast cuts between you and abstract visuals',
+            'Layer this audio under B-roll of your day',
+            'Turn this into poetry by breaking it into lines and filming each one',
+            'Record yourself whispering this, then edit with close-ups',
+            'Film your hands while you talk about this',
+            'Make a video essay—thoughts overlaid on visuals'
+        ];
+
+        let memos = JSON.parse(localStorage.getItem('memos')) || [];
+
+        // Initialize
+        function init() {
+            setCurrentDay();
+            renderDaily();
+            renderCalendar();
+            renderMemos();
+        }
+
+        // Set current day
+        function setCurrentDay() {
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const today = days[new Date().getDay()];
+            document.getElementById('currentDay').textContent = today;
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active from buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Render daily prompt
+        function renderDaily() {
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const today = days[new Date().getDay()];
+            const theme = weeklyThemes.find(t => t.day === today);
+
+            if (!theme) return;
+
+            const html = `
+                <div class="prompt-card">
+                    <div class="prompt-inner">
+                        <div class="prompt-header">
+                            <div class="prompt-emoji">${theme.emoji}</div>
+                            <div class="prompt-title-group">
+                                <p class="prompt-category">Today is</p>
+                                <h2>${theme.title}</h2>
+                            </div>
+                        </div>
+
+                        <div class="prompt-category">
+                            Category
+                        </div>
+                        <p class="prompt-category-value">${theme.category}</p>
+
+                        <div class="prompt-text">
+                            <p class="prompt-text-label">Your Prompt</p>
+                            <div class="prompt-text-content">
+                                ${theme.prompt}
+                            </div>
+                        </div>
+
+                        <div class="checklist">
+                            <p class="checklist-label">Quick Checklist</p>
+                            <ul class="checklist-items">
+                                <li><span>→</span> Record something (phone is fine)</li>
+                                <li><span>→</span> Edit it with care (colors, cuts, transitions)</li>
+                                <li><span>→</span> Add text, music, or effects</li>
+                                <li><span>→</span> Post it on TikTok</li>
+                                <li><span>→</span> Move on (don't overthink)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="motivation-grid">
+                    <div class="motivation-card">
+                        <p class="motivation-label">💪 REMEMBER</p>
+                        <p class="motivation-text">You don't need permission. You don't need it to be perfect. You just need to show up and be yourself on camera.</p>
+                    </div>
+                    <div class="motivation-card">
+                        <p class="motivation-label">🎬 THIS WEEK'S ENERGY</p>
+                        <p class="motivation-text">You're building a library of *you*. Every video is proof that you existed, created, and mattered.</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('dailyContent').innerHTML = html;
+        }
+
+        // Render calendar
+        function renderCalendar() {
+            const html = weeklyThemes.map(theme => `
+                <div class="calendar-card ${theme.color}">
+                    <div class="calendar-card-inner">
+                        <div class="calendar-card-header">
+                            <div class="calendar-emoji">${theme.emoji}</div>
+                            <div class="calendar-title-group">
+                                <p class="calendar-day">${theme.day}</p>
+                                <p class="calendar-title">${theme.title}</p>
+                            </div>
+                        </div>
+                        <p class="calendar-category">${theme.category}</p>
+                        <div class="calendar-prompt">
+                            <div>Prompt</div>
+                            <div class="calendar-prompt-text">${theme.prompt.substring(0, 80)}...</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('calendarGrid').innerHTML = html;
+        }
+
+        // Toggle memo form
+        function toggleMemoForm() {
+            const form = document.getElementById('memoForm');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+            if (form.style.display === 'block') {
+                document.getElementById('memoInput').focus();
+            }
+        }
+
+        // Save memo
+        function saveMemo() {
+            const input = document.getElementById('memoInput');
+            if (input.value.trim()) {
+                const memo = {
+                    id: Date.now(),
+                    text: input.value,
+                    timestamp: new Date().toLocaleTimeString(),
+                    suggestion: videoSuggestions[Math.floor(Math.random() * videoSuggestions.length)]
+                };
+                memos.unshift(memo);
+                localStorage.setItem('memos', JSON.stringify(memos));
+                input.value = '';
+                toggleMemoForm();
+                renderMemos();
+            }
+        }
+
+        // Render memos
+        function renderMemos() {
+            let html = '';
+
+            if (memos.length === 0) {
+                html = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🎤</div>
+                        <p class="empty-text">No memos yet. Start recording your thoughts.</p>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <p class="memo-list-label">Your Memos (${memos.length})</p>
+                ` + memos.map(memo => `
+                    <div class="memo-item">
+                        <div class="memo-timestamp">
+                            <span>🎤</span>
+                            <span>${memo.timestamp}</span>
+                        </div>
+                        <p class="memo-text">${memo.text}</p>
+                        <div class="memo-suggestion">
+                            <p class="memo-suggestion-label">VIDEO IDEA</p>
+                            <p class="memo-suggestion-text">${memo.suggestion}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('memosList').innerHTML = html;
+        }
+
+        // Allow Enter to save memo
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+            document.getElementById('memoInput')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    saveMemo();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
